@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Lab & Workshop Explorer: Safety Quiz for Age 10</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', 'Comic Neue', system-ui, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #fbc2eb 0%, #a6c1ee 45%, #b9fbc0 100%);
+            background-attachment: fixed;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* main quiz container */
+        .quiz-wrapper {
+            max-width: 1000px;
+            width: 100%;
+            margin: 30px auto;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(2px);
+            border-radius: 64px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.2), 0 0 0 8px rgba(255,215,200,0.5);
+            overflow: hidden;
+            padding: 25px 30px 35px;
+            transition: all 0.2s ease;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, #ff6a88, #5b8cff, #5dd39e);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .sub {
+            text-align: center;
+            font-weight: 600;
+            color: #2c5a2e;
+            background: #e9ffe3;
+            display: inline-block;
+            width: auto;
+            margin: 0 auto 20px;
+            padding: 6px 20px;
+            border-radius: 60px;
+            font-size: 0.9rem;
+            backdrop-filter: blur(4px);
+        }
+
+        .progress-badge {
+            background: #ffe9bf;
+            padding: 8px 16px;
+            border-radius: 40px;
+            display: inline-flex;
+            gap: 12px;
+            font-weight: bold;
+            color: #aa6f20;
+        }
+
+        /* question panel */
+        .question-area {
+            background: #fffef7;
+            border-radius: 48px;
+            padding: 20px 28px;
+            margin: 15px 0 20px;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.05);
+            border: 1px solid rgba(255, 200, 180, 0.6);
+        }
+
+        .q-text {
+            font-size: 1.55rem;
+            font-weight: 700;
+            color: #1e3c2c;
+            margin-bottom: 25px;
+            line-height: 1.3;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .opt {
+            background: #f9f4e8;
+            padding: 12px 18px;
+            border-radius: 100px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+            font-weight: 500;
+        }
+
+        .opt:hover {
+            background: #fce4cf;
+            transform: scale(0.99);
+        }
+
+        input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #3c9e6d;
+            cursor: pointer;
+        }
+
+        .opt label {
+            font-size: 1.05rem;
+            color: #2b4b2b;
+            cursor: pointer;
+            width: 100%;
+            letter-spacing: 0.3px;
+        }
+
+        /* navigation buttons */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            gap: 15px;
+        }
+
+        button {
+            background: #ffb347;
+            background: linear-gradient(95deg, #ff9a5e, #ff6f91);
+            border: none;
+            padding: 12px 28px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 60px;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            flex: 1;
+        }
+
+        button.prev-btn {
+            background: linear-gradient(95deg, #6c9ebf, #5c8fbc);
+        }
+
+        button.submit-btn {
+            background: linear-gradient(95deg, #45b787, #2d9c6e);
+            font-size: 1.2rem;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.03);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.15);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        /* score sheet */
+        .score-sheet {
+            background: #fef6e0;
+            border-radius: 48px;
+            padding: 20px 25px;
+            margin-top: 25px;
+            border-left: 12px solid #ffb347;
+            animation: fadeSlide 0.5s ease;
+        }
+
+        .score-header {
+            font-size: 1.9rem;
+            font-weight: 800;
+            color: #cb6e2e;
+            text-align: center;
+        }
+
+        .score-detail {
+            font-size: 1.2rem;
+            margin: 15px 0;
+            background: white;
+            padding: 15px;
+            border-radius: 36px;
+        }
+
+        .review-list {
+            max-height: 350px;
+            overflow-y: auto;
+            list-style: none;
+            padding: 8px;
+        }
+
+        .review-list li {
+            background: #fff2df;
+            margin: 8px 0;
+            padding: 12px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            border-left: 6px solid;
+        }
+
+        .correct-badge {
+            color: #1f7a3b;
+            font-weight: bold;
+        }
+
+        .wrong-badge {
+            color: #b3413a;
+            font-weight: bold;
+        }
+
+        .restart-btn {
+            background: #8b5cf6;
+            width: 100%;
+            margin-top: 20px;
+            text-align: center;
+            display: inline-block;
+        }
+
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 20px;
+            opacity: 0.8;
+        }
+
+        @keyframes fadeSlide {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 650px) {
+            .quiz-wrapper {
+                padding: 18px;
+            }
+            .q-text {
+                font-size: 1.25rem;
+            }
+            .opt label {
+                font-size: 0.9rem;
+            }
+            button {
+                padding: 8px 12px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="quiz-wrapper" id="quizApp">
+    <h1>🧪🔧 SKILL ZONE QUIZ 🧰⚡</h1>
+    <div style="text-align:center;"><span class="sub">Laboratory • Workshop • Safety & Skill Acquisition</span></div>
+    
+    <!-- dynamic container -->
+    <div id="dynamicContent"></div>
+    <footer>👩‍🔬 40 questions for young explorers | Stay safe, stay curious!</footer>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // 40 PRACTICAL MULTIPLE CHOICE QUESTIONS (a - e)
+    // Based on external exam bank style for age 10: skill acquisition,
+    // lab familiarization, workshop accidents & safety
+    // --------------------------------------------------------------
+    const questions = [
+        { text: "Which of these is the FIRST thing you should do before starting any laboratory experiment?", options: ["a) Wear a lab coat and goggles", "b) Start mixing chemicals", "c) Read and understand the instructions", "d) Wash your hands", "e) Turn on all burners"], correct: "c" },
+        { text: "What does a 'danger - flammable' sign in the workshop mean?", options: ["a) The area has drinking water", "b) Materials can easily catch fire", "c) Only teachers allowed", "d) Wear rubber boots", "e) Use ear protection"], correct: "b" },
+        { text: "If you see a small fire in the lab, what should you do FIRST?", options: ["a) Run away and scream", "b) Pour water on electrical fire", "c) Inform your teacher/adult and use a fire blanket if trained", "d) Use your jacket to put it out", "e) Open all windows"], correct: "c" },
+        { text: "Which tool is used to hold hot test tubes in a science laboratory?", options: ["a) Beaker tongs", "b) Test tube holder", "c) Crucible tongs", "d) Wire gauze", "e) Scissor clamp"], correct: "b" },
+        { text: "What is the proper way to smell a chemical in the lab?", options: ["a) Directly inhale deeply", "b) Waft the vapour towards your nose gently", "c) Pour a little on your hand and sniff", "d) Ask a friend to smell it", "e) Hold it under your nose and breathe"], correct: "b" },
+        { text: "Acquiring a skill like carpentry in a workshop is known as:", options: ["a) Vocational skill acquisition", "b) Academic writing", "c) Physical therapy", "d) General science", "e) Artistic painting"], correct: "a" },
+        { text: "Which of the following is a workshop accident prevention measure?", options: ["a) Wearing loose clothes", "b) Keeping walkways clear of tools", "c) Playing with machines", "d) Using damaged electrical cords", "e) Running between benches"], correct: "b" },
+        { text: "In a laboratory, what should you do with leftover chemicals?", options: ["a) Pour them back into the original bottle", "b) Dispose as instructed by teacher", "c) Dump in sink", "d) Leave on bench", "e) Mix with other chemicals for fun"], correct: "b" },
+        { text: "What does PPE stand for in workshop safety?", options: ["a) Personal Protective Equipment", "b) Public Protection Entry", "c) Professional Practice Exam", "d) Primary Process Energy", "e) Power Pressure Equipment"], correct: "a" },
+        { text: "Which of these is a common workshop hand tool?", options: ["a) Microscope", "b) Claw hammer", "c) Bunsen burner", "d) Beaker", "e) Thermometer"], correct: "b" },
+        { text: "What type of fire extinguisher is used for electrical fires in a lab?", options: ["a) Water type", "b) Foam type", "c) CO₂ or dry powder", "d) Sand only", "e) Wet chemical"], correct: "c" },
+        { text: "The main purpose of a fume hood in a chemistry lab is to:", options: ["a) Store glassware", "b) Remove harmful vapours and gases", "c) Heat chemicals faster", "d) Wash equipment", "e) Provide light"], correct: "b" },
+        { text: "When using a bench grinder in a workshop, you should always wear:", options: ["a) Safety goggles and face shield", "b) Sandals", "c) Necklace", "d) Headphones", "e) Gloves only"], correct: "a" },
+        { text: "What does 'skill acquisition' mean?", options: ["a) Learning to read maps", "b) Gaining ability to perform a task through practice", "c) Buying new tools", "d) Writing exams", "e) Cleaning the workshop"], correct: "b" },
+        { text: "Which of the following is NOT a safe behavior in the laboratory?", options: ["a) Tying back long hair", "b) Eating snacks at the bench", "c) Wearing closed-toe shoes", "d) Using tongs for hot objects", "e) Washing hands after experiment"], correct: "b" },
+        { text: "If someone gets a minor cut from a sharp tool in the workshop, you should:", options: ["a) Ignore it", "b) Wash the cut and apply first aid", "c) Put dirt on it", "d) Continue working", "e) Blow on it and wrap with tape"], correct: "b" },
+        { text: "What is the main use of a ruler or measuring tape in skill acquisition?", options: ["a) Decoration", "b) Measuring lengths and dimensions accurately", "c) Cutting wood", "d) Stirring paint", "e) Holding nails"], correct: "b" },
+        { text: "Why should you never point a heated test tube towards yourself or others?", options: ["a) It can explode and shoot hot liquid", "b) It looks funny", "c) The teacher might get angry", "d) To keep it clean", "e) To avoid breaking the tube"], correct: "a" },
+        { text: "One of the following is a safety rule regarding electrical equipment in workshop:", options: ["a) Pull the plug by the cord", "b) Use wet hands to switch on", "c) Check for damaged cables before use", "d) Use near water", "e) Plug too many devices in one socket"], correct: "c" },
+        { text: "What does the colour BLUE on a safety sign usually indicate?", options: ["a) Warning", "b) Mandatory action (must do)", "c) Fire equipment", "d) First aid", "e) Danger"], correct: "b" },
+        { text: "In a familiarization tour of a lab, you should identify the location of:", options: ["a) Emergency exit and eye wash station", "b) Only the fun experiments", "c) The teacher's desk", "d) Window blinds", "e) Snack vending machine"], correct: "a" },
+        { text: "When using a claw hammer, what can happen if your hand slips?", options: ["a) You may hit your finger or injure someone", "b) It becomes magnetic", "c) The handle grows longer", "d) Nail flies up safely", "e) No risk at all"], correct: "a" },
+        { text: "Which of these is an example of a workshop machine that needs special training?", options: ["a) Screwdriver", "b) Band saw", "c) Sandpaper", "d) Paintbrush", "e) Clamp"], correct: "b" },
+        { text: "What is the function of an 'eye wash station' in a laboratory?", options: ["a) To wash face after experiment", "b) To rinse eyes if chemical splashes occur", "c) To fill water bottles", "d) To clean glassware", "e) To water plants"], correct: "b" },
+        { text: "Which of the following is a safe way to carry sharp tools like scissors or chisels?", options: ["a) Pointing towards others", "b) Carrying with tips down and covered", "c) Throwing to a friend", "d) In your pocket with blades open", "e) Holding by the sharp edge"], correct: "b" },
+        { text: "Workshop floors should always be kept clean to avoid:", options: ["a) Dust", "b) Slipping and tripping accidents", "c) Color fading", "d) Making noise", "e) Static electricity"], correct: "b" },
+        { text: "The process of learning a new practical skill like soldering or sewing is part of:", options: ["a) Skill acquisition", "b) Theatre art", "c) Story telling", "d) Sports only", "e) Music theory"], correct: "a" },
+        { text: "If you break a glass beaker in the lab, the immediate step is:", options: ["a) Hide the pieces", "b) Clean it yourself with bare hands", "c) Alert the teacher and use a brush/dustpan", "d) Leave it for next class", "e) Use water to wash it away"], correct: "c" },
+        { text: "Which of these is NOT an example of a personal protective equipment (PPE) in workshop?", options: ["a) Safety glasses", "b) Steel-toe boots", "c) Ear defenders", "d) Cotton t-shirt only", "e) Apron"], correct: "d" },
+        { text: "What does the acronym 'R.A.C.E.' stand for in fire safety (Lab)?", options: ["a) Run, Ask, Call, Exit", "b) Rescue, Alarm, Contain, Extinguish", "c) Remove, Alert, Climb, Evacuate", "d) Ready, Action, Clean, End", "e) Relax, Answer, Close, Escape"], correct: "b" },
+        { text: "Which tool is used to measure the volume of a liquid accurately in a lab?", options: ["a) Erlenmeyer flask", "b) Graduated cylinder", "c) Beaker", "d) Test tube", "e) Funnel"], correct: "b" },
+        { text: "What is the correct response if a friend gets an electric shock from a workshop machine?", options: ["a) Touch them immediately", "b) Turn off the power source and call for help", "c) Pour water", "d) Run away", "e) Use a metal rod to move them"], correct: "b" },
+        { text: "Why should you tie back long hair and remove jewelry in a workshop?", options: ["a) To look professional", "b) Prevent hair and jewelry from getting caught in machines", "c) It’s a fashion rule", "d) To keep hair clean", "e) So the teacher recognizes you"], correct: "b" },
+        { text: "Which one is an example of skill in 'woodworking'?", options: ["a) Using a pipette", "b) Sanding and joining wood", "c) Titration", "d) Culturing bacteria", "e) Observing cells"], correct: "b" },
+        { text: "The 'fire triangle' consists of:", options: ["a) Heat, Fuel, Oxygen", "b) Wood, Paper, Gas", "c) Water, Carbon, Nitrogen", "d) Spark, Ash, Smoke", "e) Metal, Plastic, Cloth"], correct: "a" },
+        { text: "When using a sewing machine in a skill workshop, what is the most important safety rule?", options: ["a) Keep fingers away from the needle", "b) Sew as fast as possible", "c) Use without threading", "d) Wear gloves only", "e) Work alone without supervision"], correct: "a" },
+        { text: "A 'first aid box' in the lab/workshop should contain:", options: ["a) Only bandages", "b) Antiseptic wipes, bandages, gloves, and basic medical supplies", "c) Snacks", "d) Tools like hammer", "e) Lab manual"], correct: "b" },
+        { text: "What does a green 'exit' sign indicate during a workshop emergency?", options: ["a) Path to the safest way out", "b) Chemical storage area", "c) Drinking fountain", "d) Restroom direction", "e) Machine start button"], correct: "a" },
+        { text: "If you are unfamiliar with a machine in the workshop, you should:", options: ["a) Try it yourself and learn", "b) Ask your teacher or supervisor for training", "c) Watch a video only", "d) Ignore it", "e) Take it apart to understand"], correct: "b" },
+        { text: "Why is it important to 'familiarize' with the lab before starting practical work?", options: ["a) To know locations of safety equipment & avoid accidents", "b) To decorate the lab", "c) To choose the best seat", "d) To borrow equipment", "e) To make new friends"], correct: "a" }
+    ];
+
+    // verify all have correct answers (a-e) and question count 40
+    if(questions.length !== 40) console.warn("question count mismatch", questions.length);
+
+    let currentIndex = 0;          // 0-indexed
+    let userAnswers = new Array(40).fill(null);   // store selected option letter (a,b,c,d,e)
+    let quizSubmitted = false;
+
+    const dynamicDiv = document.getElementById("dynamicContent");
+
+    // helper: render current question
+    function renderCurrentQuestion() {
+        if (quizSubmitted) return;  // don't overwrite score sheet
+
+        const q = questions[currentIndex];
+        const selectedValue = userAnswers[currentIndex]; // null or "a","b"...
+        // build options html
+        let optionsHtml = '';
+        q.options.forEach(opt => {
+            const optLetter = opt.charAt(0); // 'a','b','c','d','e'
+            const optText = opt.substring(2).trim(); // remove prefix "a) "
+            const isChecked = (selectedValue === optLetter);
+            optionsHtml += `
+                <div class="opt" data-val="${optLetter}">
+                    <input type="radio" name="question" value="${optLetter}" id="opt_${optLetter}" ${isChecked ? 'checked' : ''}>
+                    <label for="opt_${optLetter}"><strong>${optLetter})</strong> ${optText}</label>
+                </div>
+            `;
+        });
+
+        const progressHtml = `
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 12px;">
+                <div class="progress-badge">📋 Question ${currentIndex+1} of 40</div>
+                <div class="progress-badge">⭐ Score ready after submit</div>
+            </div>
+        `;
+
+        const fullHtml = `
+            ${progressHtml}
+            <div class="question-area">
+                <div class="q-text">${currentIndex+1}. ${q.text}</div>
+                <div class="options-grid" id="optionsGrid">
+                    ${optionsHtml}
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <button class="prev-btn" id="prevBtn" ${currentIndex === 0 ? 'disabled style="opacity:0.5;"' : ''}>◀ PREVIOUS</button>
+                <button id="nextBtn" class="next-btn">NEXT ▶</button>
+            </div>
+            <div style="display: flex; justify-content: center; margin-top: 25px;">
+                <button id="globalSubmitBtn" class="submit-btn">✅ SUBMIT QUIZ ✅</button>
+            </div>
+        `;
+        dynamicDiv.innerHTML = fullHtml;
+
+        // attach radio listeners
+        const radioInputs = document.querySelectorAll('input[name="question"]');
+        radioInputs.forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                userAnswers[currentIndex] = e.target.value;
+            });
+        });
+        // also click on whole option div for better UX
+        const optDivs = document.querySelectorAll('.opt');
+        optDivs.forEach(div => {
+            div.addEventListener('click', (e) => {
+                const inp = div.querySelector('input');
+                if (inp) {
+                    inp.checked = true;
+                    userAnswers[currentIndex] = inp.value;
+                    // trigger change event
+                    const changeEvent = new Event('change', { bubbles: true });
+                    inp.dispatchEvent(changeEvent);
+                }
+            });
+        });
+
+        // attach next/prev events dynamically
+        document.getElementById('nextBtn')?.addEventListener('click', () => {
+            if (quizSubmitted) return;
+            // capture current selected radio before moving
+            const selectedRadio = document.querySelector('input[name="question"]:checked');
+            if (selectedRadio) {
+                userAnswers[currentIndex] = selectedRadio.value;
+            }
+            if (currentIndex < 39) {
+                currentIndex++;
+                renderCurrentQuestion();
+            } else {
+                // on last question, maybe no next, but we allow next? no op, but we can also stay
+                if (currentIndex === 39) {
+                    // already last, could show message? just stay but also ensure submit visible
+                    alert("You are on the last question. Press SUBMIT to finish!");
+                }
+            }
+        });
+
+        document.getElementById('prevBtn')?.addEventListener('click', () => {
+            if (quizSubmitted) return;
+            const selectedRadio = document.querySelector('input[name="question"]:checked');
+            if (selectedRadio) {
+                userAnswers[currentIndex] = selectedRadio.value;
+            }
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderCurrentQuestion();
+            }
+        });
+
+        document.getElementById('globalSubmitBtn')?.addEventListener('click', () => {
+            if (quizSubmitted) return;
+            // capture final answer for current view
+            const finalSelected = document.querySelector('input[name="question"]:checked');
+            if (finalSelected) {
+                userAnswers[currentIndex] = finalSelected.value;
+            }
+            // check if any unanswered questions
+            const unansweredIndices = [];
+            for (let i = 0; i < userAnswers.length; i++) {
+                if (!userAnswers[i]) unansweredIndices.push(i+1);
+            }
+            if (unansweredIndices.length > 0) {
+                if (confirm(`⚠️ You have ${unansweredIndices.length} unanswered question(s) (e.g., Q${unansweredIndices[0]}...). Submit anyway?`)) {
+                    computeAndShowScore();
+                }
+            } else {
+                computeAndShowScore();
+            }
+        });
+    }
+
+    function computeAndShowScore() {
+        if (quizSubmitted) return;
+        let score = 0;
+        const results = [];
+        for (let i = 0; i < questions.length; i++) {
+            const userAns = userAnswers[i];
+            const correctAns = questions[i].correct;
+            const isCorrect = (userAns && userAns.toLowerCase() === correctAns.toLowerCase());
+            if (isCorrect) score++;
+            results.push({
+                index: i+1,
+                question: questions[i].text,
+                userChoice: userAns ? userAns.toUpperCase() : "Not answered",
+                correctAnswer: correctAns.toUpperCase(),
+                isCorrect: isCorrect,
+                correctLetter: questions[i].options.find(opt => opt.startsWith(correctAns)) || correctAns
+            });
+        }
+
+        const percentage = Math.round((score / 40) * 100);
+        let gradeMessage = "";
+        if (percentage >= 80) gradeMessage = "🎉 Excellent Safety Star! 🎉";
+        else if (percentage >= 60) gradeMessage = "👍 Good! Review the missed questions. 👍";
+        else if (percentage >= 40) gradeMessage = "📚 Keep learning! Safety first always. 📚";
+        else gradeMessage = "🔁 Let's review the safety rules again with your teacher!";
+
+        let reviewHtml = `<ul class="review-list">`;
+        results.forEach(r => {
+            const statusIcon = r.isCorrect ? "✅" : "❌";
+            const borderColor = r.isCorrect ? "#4caf50" : "#e07c5c";
+            reviewHtml += `<li style="border-left-color: ${borderColor};">
+                <strong>Q${r.index}:</strong> ${r.question.substring(0, 100)}<br>
+                🧑‍🎓 Your answer: ${r.userChoice} &nbsp; | &nbsp; ✔️ Correct: ${r.correctAnswer}<br>
+                ${!r.isCorrect ? `<span style="font-size:0.8rem;">💡 Right option: ${r.correctLetter}</span>` : ""}
+            </li>`;
+        });
+        reviewHtml += `</ul>`;
+
+        const scoreSheetHtml = `
+            <div class="score-sheet">
+                <div class="score-header">📊 SCORE SHEET 📊</div>
+                <div class="score-detail" style="text-align:center;">
+                    <span style="font-size:2rem;">${score} / 40</span><br>
+                    <span style="font-weight:bold;">${percentage}%  ${gradeMessage}</span>
+                </div>
+                <div style="background:#f8f0e0; border-radius: 35px; padding: 10px;">
+                    <p><strong>🔍 Detailed Review (40 Questions)</strong> — learn from mistakes!</p>
+                    ${reviewHtml}
+                </div>
+                <button id="restartQuizBtn" class="restart-btn">🔄 TAKE THE QUIZ AGAIN 🔄</button>
+            </div>
+        `;
+        dynamicDiv.innerHTML = scoreSheetHtml;
+        quizSubmitted = true;
+
+        document.getElementById('restartQuizBtn')?.addEventListener('click', () => {
+            // reset everything
+            userAnswers.fill(null);
+            currentIndex = 0;
+            quizSubmitted = false;
+            renderCurrentQuestion();
+        });
+    }
+
+    // initial render
+    renderCurrentQuestion();
+</script>
+</body>
+</html>
